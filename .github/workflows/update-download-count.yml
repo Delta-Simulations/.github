@@ -1,0 +1,61 @@
+
+name: Update Organization Downloads
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update-downloads:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Calculate total downloads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TOTAL=0
+
+          REPOS=$(gh api \
+            "/orgs/Delta-Simulations/repos?per_page=100" \
+            --paginate \
+            --jq '.[].name')
+
+          while read -r REPO; do
+            [ -z "$REPO" ] && continue
+
+            COUNT=$(gh api \
+              "/repos/Delta-Simulations/$REPO/releases?per_page=100" \
+              --paginate \
+              --jq '[.[].assets[].download_count] | add // 0')
+
+            TOTAL=$((TOTAL + COUNT))
+          done <<< "$REPOS"
+
+          echo "Total downloads: $TOTAL"
+
+          echo "$TOTAL" > download-count.txt
+
+      - name: Update README
+        run: |
+          TOTAL=$(cat download-count.txt)
+
+          sed -i "s|<!-- DOWNLOAD_COUNT -->.*<!-- END_DOWNLOAD_COUNT -->|<!-- DOWNLOAD_COUNT -->${TOTAL}<!-- END_DOWNLOAD_COUNT -->|" README.md
+
+      - name: Commit changes
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+
+          git add README.md
+          git diff --cached --quiet || (
+            git commit -m "Update organization download count"
+            git push
+          )
