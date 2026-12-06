@@ -3,7 +3,7 @@ We are an open-source development community dedicated to creating high-fidelity 
 
 ![C-17 Outlook](/images/C17Frontal.png)
 
-**Total Downloads:** <!-- DOWNLOAD_COUNT -->0<!-- END_DOWNLOAD_COUNT -->
+<!-- ![Total Downloads](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2FDelta-Simulations%2F.github%2Fmain%2Fdownload-count.txt&search=%5B0-9%5D%2B&label=Total%20Downloads&color=brightgreen&style=for-the-badge) -->
 
 Our Projects
 
